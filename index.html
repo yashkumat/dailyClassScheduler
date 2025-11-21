@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Schedule Creator</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4CAF50;
+            --danger: #F44336;
+            --warning: #FF9800;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .schedule-creator {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .date-selector label {
+            font-weight: 600;
+            color: var(--gray);
+            min-width: 90px;
+        }
+
+        .date-selector input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .schedule-rows {
+            margin-bottom: 20px;
+        }
+
+        .schedule-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: flex-start;
+        }
+
+        .time-input {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 150px;
+        }
+
+        .time-input input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .chip-selector {
+            flex: 1;
+            min-height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .chip {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chip.student {
+            background: var(--success);
+        }
+
+        .chip.class {
+            background: var(--warning);
+        }
+
+        .chip-remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .chip-input {
+            border: none;
+            outline: none;
+            padding: 5px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-buttons button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .remove-btn {
+            background-color: var(--danger);
+            color: white;
+            padding: 8px 12px !important;
+            margin-top: 5px;
+        }
+
+        .action-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            white-space: pre-line;
+            line-height: 1.8;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .preview h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .student-list {
+            margin-top: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .student-list h4 {
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .student-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .student-btn {
+            padding: 6px 12px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--gray);
+        }
+
+        .student-btn.active {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .class-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .class-btn {
+            padding: 6px 12px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--gray);
+        }
+
+        .class-btn.active {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 750px;
+                padding: 20px;
+            }
+
+            .schedule-row {
+                flex-direction: row;
+            }
+
+            .time-input {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Pavitra Classes</h1>
+            <p class="subtitle">Daily Schedule Creator</p>
+        </header>
+
+        <div class="schedule-creator">
+            <div class="date-selector">
+                <label for="schedule-date">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor"
+                            d="M19,4H18V2H16V4H8V2H6V4H5C3.89,4 3,4.9 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19M7,12H12V17H7V12Z" />
+                    </svg>
+                    Date:
+                </label>
+                <input type="date" id="schedule-date">
+            </div>
+
+            <div class="student-list">
+                <h4>Quick Add Students/Classes:</h4>
+                <div class="student-buttons" id="student-buttons">
+                    <!-- Student buttons will be generated here -->
+                </div>
+                <div class="class-buttons" id="class-buttons">
+                    <!-- Class buttons will be generated here -->
+                </div>
+            </div>
+
+            <div class="schedule-rows" id="schedule-rows">
+                <!-- Schedule rows will be generated here -->
+            </div>
+
+            <div class="action-buttons">
+                <button class="add-btn" onclick="addScheduleRow()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                    </svg>
+                    Add Time Slot
+                </button>
+                <button class="whatsapp-btn" onclick="shareOnWhatsApp()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor"
+                            d="M16.75,13.96C17,14.09 17.16,14.16 17.21,14.26C17.27,14.37 17.25,14.87 17,15.44C16.8,16 15.76,16.54 15.3,16.56C14.84,16.58 14.83,16.92 12.34,15.83C9.85,14.74 8.35,12.08 8.23,11.91C8.11,11.74 7.27,10.53 7.31,9.3C7.36,8.08 8,7.5 8.26,7.26C8.5,7 8.77,6.97 8.94,7H9.41C9.56,7 9.77,6.94 9.96,7.45L10.65,9.32C10.71,9.45 10.75,9.6 10.66,9.76L10.39,10.17L10,10.59C9.88,10.71 9.74,10.84 9.88,11.09C10,11.35 10.5,12.18 11.2,12.87C12.11,13.75 12.91,14.04 13.15,14.17C13.39,14.31 13.54,14.29 13.69,14.13L14.5,13.19C14.69,12.94 14.85,13 15.08,13.08L16.75,13.96M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C10.03,22 8.2,21.43 6.65,20.45L2,22L3.55,17.35C2.57,15.8 2,13.97 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12C4,13.72 4.54,15.31 5.46,16.61L4.5,19.5L7.39,18.54C8.69,19.46 10.28,20 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z" />
+                    </svg>
+                    Share on WhatsApp
+                </button>
+            </div>
+        </div>
+
+        <div class="preview" id="preview">
+            <h3>Schedule Preview</h3>
+            Your schedule will appear here...
+        </div>
+
+        <footer>
+            <p>Daily Schedule Creator &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // Student data
+        const studentData = [
+            { id: 1, name: 'Siddhi Suryavanshi', class: '11' },
+            { id: 2, name: 'Rutvija Suryavanshi', class: '8' },
+            { id: 3, name: 'Khanak Picha', class: '9' },
+            { id: 4, name: 'Vishaka Dawre', class: '9' },
+            { id: 5, name: 'Nishika Lunawat', class: '9' },
+            { id: 6, name: 'Pradyna Raka', class: '9' },
+            { id: 7, name: 'Yavhi Bagmar', class: '9' },
+            { id: 8, name: 'Soham Kadu', class: '9' },
+            { id: 9, name: 'Dhruv Sharma', class: '9' },
+            { id: 10, name: 'Parth Satpute', class: '9' },
+            { id: 11, name: 'Vedant Musale', class: '9' },
+            { id: 12, name: 'Rishika Baberwal', class: '9' },
+            { id: 13, name: 'Shivam Shinde', class: '9' },
+            { id: 14, name: 'Nikhil Patil', class: '9' },
+            { id: 15, name: 'Arnav Dharankar', class: '9' },
+            { id: 16, name: 'Tanish Rupawate', class: '9' },
+            { id: 17, name: 'Ayush Picha', class: '7' },
+            { id: 18, name: 'Sarang Bhagat', class: '7' },
+            { id: 19, name: 'Hardik Tated', class: '7' },
+            { id: 20, name: 'Hridhan Bedmutha', class: '7' },
+            { id: 21, name: 'Veer Shah', class: '10' },
+            { id: 22, name: 'Mayuresh Shahane', class: '10' },
+            { id: 23, name: 'Sarthak Shirsagar', class: '10' },
+            { id: 24, name: 'Bhageshree Das', class: '10' },
+            { id: 25, name: 'Chaitanya Bhagwat', class: '10' },
+            { id: 26, name: 'Uthitha Samdariya', class: '10' },
+            { id: 27, name: 'Partik Bare', class: '10' },
+            { id: 28, name: 'Shivraj Bhosle', class: '10' },
+            { id: 29, name: 'Labdhi Nahata', class: '8' },
+            { id: 30, name: 'Manasvi Surana', class: '8' },
+            { id: 31, name: 'Devang Bedmutha', class: '8' },
+            { id: 32, name: 'Shaurya Shinde', class: '8' },
+            { id: 33, name: 'Kaustubh Nikumbh', class: '8' },
+            { id: 34, name: 'Sarang Jadhav', class: '8' },
+            { id: 35, name: 'Aditya Khatale', class: '8' },
+            { id: 36, name: 'Harshit Picha', class: '8' },
+            { id: 37, name: 'Chaturthi Parakh', class: '8' }
+        ];
+
+        // State
+        let scheduleRows = [];
+        let selectedDate = new Date().toISOString().split('T')[0];
+
+        // DOM Elements
+        const scheduleDate = document.getElementById('schedule-date');
+        const scheduleRowsContainer = document.getElementById('schedule-rows');
+        const preview = document.getElementById('preview');
+        const studentButtons = document.getElementById('student-buttons');
+        const classButtons = document.getElementById('class-buttons');
+
+        // Initialize the app
+        function init() {
+            // Set today's date as default
+            scheduleDate.value = selectedDate;
+
+            // Add event listeners
+            scheduleDate.addEventListener('change', updatePreview);
+
+            // Populate student and class buttons
+            populateQuickAddButtons();
+
+            // Add initial schedule row
+            addScheduleRow();
+
+            // Update preview
+            updatePreview();
+        }
+
+        // Populate quick add buttons
+        function populateQuickAddButtons() {
+            // Get unique classes
+            const classes = [...new Set(studentData.map(student => student.class))];
+            classes.sort((a, b) => a - b);
+
+            // Add class buttons
+            classes.forEach(className => {
+                const button = document.createElement('button');
+                button.className = 'class-btn';
+                button.textContent = `Class ${className}`;
+                button.setAttribute('data-class', className);
+                button.addEventListener('click', () => addClassToActiveRow(className));
+                classButtons.appendChild(button);
+            });
+
+            // Add student buttons (first 10 for quick access)
+            [{ id: 1, name: 'Siddhi', class: '11' }, { id: 2, name: 'Rutvija', class: '8' }, { id: 3, name: 'Khanak', class: '9' },
+            { id: 4, name: 'Vishaka', class: '9' }, { id: 23, name: 'Sarthak', class: '10' },
+            { id: 24, name: 'Bhageshree', class: '10' }, { id: 31, name: 'Devang', class: '8' },
+            { id: 32, name: 'Shaurya', class: '8' },
+            { id: 5, name: 'Nishika', class: '9' }, { id: 36, name: 'Harshit', class: '8' }, { id: 17, name: 'Ayush', class: '7' },].forEach(student => {
+                const button = document.createElement('button');
+                button.className = 'student-btn';
+                button.textContent = student.name;
+                button.setAttribute('data-id', student.id);
+                button.addEventListener('click', () => addStudentToActiveRow(student.id));
+                studentButtons.appendChild(button);
+            });
+        }
+
+        // Add a new schedule row
+        function addScheduleRow() {
+            const rowId = Date.now();
+
+            // Calculate times based on existing rows
+            let startTime = '15:00';
+            let endTime = '16:00';
+
+            if (scheduleRows.length > 0) {
+                const lastRow = scheduleRows[scheduleRows.length - 1];
+                const lastStartTime = lastRow.startTime;
+                const lastEndTime = lastRow.endTime;
+
+                // Convert to hours and minutes
+                const [lastStartHours, lastStartMinutes] = lastStartTime.split(':').map(Number);
+                const [lastEndHours, lastEndMinutes] = lastEndTime.split(':').map(Number);
+
+                // Add 1 hour to both start and end times
+                const newStartHours = lastEndHours;
+                const newEndHours = lastEndHours + 1;
+
+                // Format back to time string
+                startTime = `${newStartHours.toString().padStart(2, '0')}:${lastEndMinutes.toString().padStart(2, '0')}`;
+                endTime = `${newEndHours.toString().padStart(2, '0')}:${lastEndMinutes.toString().padStart(2, '0')}`;
+            }
+
+            const row = {
+                id: rowId,
+                startTime: startTime,
+                endTime: endTime,
+                chips: []
+            };
+
+            scheduleRows.push(row);
+            renderScheduleRows();
+            updatePreview();
+        }
+
+        // Remove a schedule row
+        function removeScheduleRow(rowId) {
+            scheduleRows = scheduleRows.filter(row => row.id !== rowId);
+            renderScheduleRows();
+            updatePreview();
+        }
+
+        // Render all schedule rows
+        function renderScheduleRows() {
+            scheduleRowsContainer.innerHTML = '';
+
+            scheduleRows.forEach((row, temp) => {
+                const rowElement = document.createElement('div');
+                rowElement.className = 'schedule-row';
+                rowElement.innerHTML = `
+                    <div class="time-input">
+                        <input type="time" value="${row.startTime}" onchange="updateTime(${row.id}, 'startTime', this.value)">
+                        <span>to</span>
+                        <input type="time" value="${row.endTime}" onchange="updateTime(${row.id}, 'endTime', this.value)">
+                    </div>
+                    <div class="chip-selector" id="chip-container-${row.id}">
+                        <input type="text" class="chip-input" placeholder="Type student name or class..." onkeydown="handleChipInput(event, ${row.id})">
+                    </div>
+                    <button class="remove-btn" onclick="removeScheduleRow(${row.id})">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                        </svg>
+                    </button>
+                `;
+
+                // Render chips for this row
+                const chipContainer = rowElement.querySelector(`#chip-container-${row.id}`);
+                renderChips(row.id, chipContainer);
+
+                scheduleRowsContainer.appendChild(rowElement);
+            });
+        }
+
+        // Render chips for a specific row
+        function renderChips(rowId, container) {
+            const row = scheduleRows.find(r => r.id === rowId);
+            if (!row) return;
+
+            // Clear existing chips (except the input)
+            const input = container.querySelector('.chip-input');
+            container.innerHTML = '';
+            container.appendChild(input);
+
+            // Add chips
+            row.chips.forEach(chip => {
+                const chipElement = document.createElement('div');
+                chipElement.className = `chip ${chip.type}`;
+                chipElement.innerHTML = `
+                    ${chip.text}
+                    <span class="chip-remove" onclick="removeChip(${rowId}, '${chip.id}')">×</span>
+                `;
+                container.insertBefore(chipElement, input);
+            });
+        }
+
+        // Update time for a row
+        function updateTime(rowId, field, value) {
+            const row = scheduleRows.find(r => r.id === rowId);
+            if (row) {
+                row[field] = value;
+                updatePreview();
+            }
+        }
+
+        // Handle chip input
+        function handleChipInput(event, rowId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim();
+
+                if (value) {
+                    addChip(rowId, value);
+                    input.value = '';
+                }
+            }
+        }
+
+        // Add a chip to a row
+        function addChip(rowId, text) {
+            const row = scheduleRows.find(r => r.id === rowId);
+            if (!row) return;
+
+            // Check if it's a class (starts with number)
+            const isClass = /^\d+/.test(text);
+            const type = isClass ? 'class' : 'student';
+
+            const chip = {
+                id: `${rowId}-${Date.now()}`,
+                text: isClass ? `Class ${text}` : text,
+                type: type
+            };
+
+            row.chips.push(chip);
+            renderScheduleRows();
+            updatePreview();
+        }
+
+        // Add student to active row (last row)
+        function addStudentToActiveRow(studentId) {
+            const student = studentData.find(s => s.id === studentId);
+            if (student && scheduleRows.length > 0) {
+                const lastRow = scheduleRows[scheduleRows.length - 1];
+                addChip(lastRow.id, student.name);
+            }
+        }
+
+        // Add class to active row (last row)
+        function addClassToActiveRow(className) {
+            if (scheduleRows.length > 0) {
+                const lastRow = scheduleRows[scheduleRows.length - 1];
+                addChip(lastRow.id, className);
+            }
+        }
+
+        // Remove a chip from a row
+        function removeChip(rowId, chipId) {
+            const row = scheduleRows.find(r => r.id === rowId);
+            if (row) {
+                row.chips = row.chips.filter(chip => chip.id !== chipId);
+                renderScheduleRows();
+                updatePreview();
+            }
+        }
+
+        // Update the preview
+        function updatePreview() {
+            const date = new Date(scheduleDate.value);
+            const formattedDate = date.toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short'
+            });
+
+            let previewText = `${formattedDate} Schedule -\n\n`;
+
+            scheduleRows.forEach(row => {
+                const startTime = formatTime(row.startTime);
+                const endTime = formatTime(row.endTime);
+
+                previewText += `${startTime} to ${endTime} - `;
+
+                if (row.chips.length > 0) {
+                    const chipTexts = row.chips.map(chip => chip.text);
+                    previewText += chipTexts.join(', ');
+                } else {
+                    previewText += 'Add students or classes';
+                }
+
+                previewText += '\n';
+            });
+
+            preview.innerHTML = `<h3>Schedule Preview</h3>${previewText}`;
+        }
+
+        // Format time for display
+        function formatTime(timeString) {
+            if (!timeString) return '';
+
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+
+            if (hour === 0) return '12 AM';
+            if (hour === 12) return '12 PM';
+
+            return hour > 12 ? `${hour - 12} PM` : `${hour} PM`;
+        }
+
+        // Share on WhatsApp
+        function shareOnWhatsApp() {
+            const date = new Date(scheduleDate.value);
+            const formattedDate = date.toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short'
+            });
+
+            let message = `${formattedDate} Schedule -\n\n`;
+
+            scheduleRows.forEach(row => {
+                const startTime = formatTime(row.startTime);
+                const endTime = formatTime(row.endTime);
+
+                message += `${startTime} to ${endTime} - `;
+
+                if (row.chips.length > 0) {
+                    const chipTexts = row.chips.map(chip => chip.text);
+                    message += chipTexts.join(', ');
+                }
+
+                message += '\n';
+            });
+
+            // Encode the message for WhatsApp URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
